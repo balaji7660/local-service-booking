@@ -1,0 +1,6 @@
+s=open('ram.txt',mode='r')
+print(s.read())
+s.close()
+"""s1=open('nicky.txt',mode='w')
+s1.write("hey")
+s1.close()"""

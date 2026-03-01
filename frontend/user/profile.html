@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - Local Service Booking</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-tools"></i> LocalService</h3>
+                <p>User Dashboard</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="profile.html" class="active"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1>User Profile</h1>
+                <p>Manage your personal information and preferences</p>
+            </div>
+
+            <div class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-info-circle"></i> Personal Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label for="profileName" class="form-label">Full Name</label>
+                                <input type="text" id="profileName" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileMobile" class="form-label">Mobile Number</label>
+                                <input type="text" id="profileMobile" class="form-control" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileEmail" class="form-label">Email Address</label>
+                                <input type="email" id="profileEmail" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileLocation" class="form-label">Location</label>
+                                <input type="text" id="profileLocation" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profilePassword" class="form-label">New Password (leave blank to keep
+                                    current)</label>
+                                <input type="password" id="profilePassword" class="form-control"
+                                    placeholder="Enter new password">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileConfirmPassword" class="form-label">Confirm New Password</label>
+                                <input type="password" id="profileConfirmPassword" class="form-control"
+                                    placeholder="Confirm new password">
+                            </div>
+
+                            <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">
+                                <i class="fas fa-save"></i> Update Profile
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-circle"></i> Account Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            <div>
+                                <strong>Member Since:</strong>
+                                <p id="memberSince">Loading...</p>
+                            </div>
+                            <div>
+                                <strong>Total Bookings:</strong>
+                                <p id="totalBookingsCount">0</p>
+                            </div>
+                            <div>
+                                <strong>User ID:</strong>
+                                <p id="userId">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toast Notification Container -->
+            <div id="toastContainer"
+                style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;">
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/utils.js?v=2"></script>
+    <script src="../js/api-client.js?v=2"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated() || localStorage.getItem('userRole') !== 'user') {
+            window.location.href = 'login.html';
+        }
+
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserProfile();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        });
+
+        document.getElementById('profileForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            await updateUserProfile();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await ApiClient.getUserProfile(userId);
+
+                if (response.success) {
+                    currentUser = response.data || response.user || response;
+                    populateProfileForm();
+                    updateAccountInfo();
+                } else {
+                    showAlert('Error loading profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showAlert('Error loading profile', 'error');
+            }
+        }
+
+        function populateProfileForm() {
+            if (!currentUser) return;
+
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileMobile').value = currentUser.mobileNumber;
+            document.getElementById('profileEmail').value = currentUser.email || '';
+            document.getElementById('profileLocation').value = currentUser.location;
+        }
+
+        function updateAccountInfo() {
+            if (!currentUser) {
+                document.getElementById('memberSince').textContent = 'Error loading';
+                document.getElementById('userId').textContent = 'Error';
+                return;
+            }
+
+            document.getElementById('memberSince').textContent = currentUser.createdAt ?
+                Utils.formatDate(currentUser.createdAt) : 'N/A';
+            document.getElementById('userId').textContent = currentUser.id || currentUser.userId || 'N/A';
+
+            // Load total bookings count
+            loadTotalBookings();
+        }
+
+        async function loadTotalBookings() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await ApiClient.getUserBookings(userId);
+
+                if (response.success) {
+                    const totalBookings = response.data?.length || 0;
+                    document.getElementById('totalBookingsCount').textContent = totalBookings;
+                }
+            } catch (error) {
+                console.error('Error loading bookings count:', error);
+            }
+        }
+
+        async function updateUserProfile() {
+            try {
+                const userId = localStorage.getItem('userId');
+                const name = document.getElementById('profileName').value;
+                const email = document.getElementById('profileEmail').value;
+                const location = document.getElementById('profileLocation').value;
+                const password = document.getElementById('profilePassword').value;
+                const confirmPassword = document.getElementById('profileConfirmPassword').value;
+
+                // Validate passwords if provided
+                if (password && password !== confirmPassword) {
+                    showAlert('Passwords do not match', 'error');
+                    return;
+                }
+
+                if (password && !Utils.validatePassword(password)) {
+                    showAlert('Password must be at least 6 characters long', 'error');
+                    return;
+                }
+
+                const profileData = {
+                    name: name,
+                    email: email,
+                    location: location
+                };
+
+                // Only include password if provided
+                if (password) {
+                    profileData.password = password;
+                }
+
+                const response = await ApiClient.updateUserProfile(userId, profileData);
+
+                if (response.success) {
+                    showAlert('Profile updated successfully!', 'success');
+                    currentUser = response.data;
+                    localStorage.setItem('userName', currentUser.name);
+                } else {
+                    showAlert(response.message || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showAlert('Error updating profile', 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) return;
+
+            const isSuccess = type === 'success';
+            const bgColor = isSuccess ? 'var(--success)' : 'var(--danger)';
+            const icon = isSuccess ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background: ${bgColor};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: var(--shadow-2);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 500;
+                transform: translateX(120%);
+                transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            `;
+            toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+
+            toastContainer.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => { toast.style.transform = 'translateX(0)'; }, 10);
+
+            // Remove after 4s
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+
+</html>

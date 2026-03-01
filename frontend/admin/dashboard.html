@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Local Service Booking</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-tools"></i> LocalService</h3>
+                <p>Admin Dashboard</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="users.html"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="providers.html"><i class="fas fa-briefcase"></i> Providers</a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+            <!-- Toast Notification Container -->
+            <div id="toastContainer"
+                style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;">
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1>Admin Dashboard</h1>
+                <p>Monitor and manage the platform</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);">
+                    <div class="stat-number" id="totalProviders">0</div>
+                    <div class="stat-label">Service Providers</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #1D2B64 0%, #F8CDDA 100%);">
+                    <div class="stat-number" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #24C6DC 0%, #514A9D 100%);">
+                    <div class="stat-number" id="pendingBookings">0</div>
+                    <div class="stat-label">Pending Bookings</div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="content-section">
+                <h3>Platform Overview</h3>
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="stat-number" id="completedBookings">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);">
+                        <div class="stat-number" id="revenue">₹0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%);">
+                        <div class="stat-number" id="avgRating">0.0</div>
+                        <div class="stat-label">Avg Rating</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="stat-number" id="activeProviders">0</div>
+                        <div class="stat-label">Active Providers</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="content-section">
+                <h3>Recent Users</h3>
+                <div id="recentUsers" class="role-cards"
+                    style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <!-- Recent users will be loaded here -->
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h3>Recent Providers</h3>
+                <div id="recentProviders" class="role-cards"
+                    style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <!-- Recent providers will be loaded here -->
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h3>Recent Bookings</h3>
+                <div id="recentBookings" class="role-cards"
+                    style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <!-- Recent bookings will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/admin-dashboard.js"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated() || localStorage.getItem('userRole') !== 'admin') {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadAdminDashboard();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        });
+
+        function showAlert(message, type) {
+            const toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) return;
+
+            const isSuccess = type === 'success';
+            const bgColor = isSuccess ? 'var(--success)' : 'var(--danger)';
+            const icon = isSuccess ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background: ${bgColor};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: var(--shadow-2);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 500;
+                transform: translateX(120%);
+                transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                margin-bottom: 10px;
+            `;
+            toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+
+            toastContainer.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => { toast.style.transform = 'translateX(0)'; }, 10);
+
+            // Remove after 4s
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+
+</html>

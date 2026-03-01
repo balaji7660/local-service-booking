@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Local Service Booking</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-tools"></i> LocalService</h3>
+                <p>User Dashboard</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1>Welcome, <span id="userName">User</span>!</h1>
+                <p>Book services and manage your appointments</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingBookings">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedBookings">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="cancelledBookings">0</div>
+                    <div class="stat-label">Cancelled</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="content-section">
+                <h3>Quick Actions</h3>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button class="btn" onclick="showServiceSearch()">
+                        <i class="fas fa-search"></i> Find Services
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='bookings.html'">
+                        <i class="fas fa-history"></i> Booking History
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service Search -->
+            <div class="content-section" id="serviceSearchSection" style="display: none;">
+                <h3>Find Service Providers</h3>
+                <div class="search-filter">
+                    <div class="search-box">
+                        <input type="text" id="serviceSearch" class="form-control" placeholder="Search services...">
+                    </div>
+                    <select id="serviceType" class="form-control filter-select">
+                        <option value="">All Services</option>
+                        <option value="Plumber">Plumber</option>
+                        <option value="Electrician">Electrician</option>
+                        <option value="Painter">Painter</option>
+                        <option value="Cleaner">Cleaner</option>
+                        <option value="Carpenter">Carpenter</option>
+                    </select>
+                    <select id="sortBy" class="form-control filter-select">
+                        <option value="rating">Sort by Rating</option>
+                        <option value="experience">Sort by Experience</option>
+                        <option value="cost">Sort by Cost</option>
+                    </select>
+                    <button class="btn" onclick="searchServices()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+
+                <div id="searchResults"></div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="content-section">
+                <h3>Recent Bookings</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Service</th>
+                                <th>Provider</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentBookingsTable">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="booking-modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Book Service</h3>
+                <button class="close-modal" onclick="closeBookingModal()">&times;</button>
+            </div>
+            <form id="bookingForm">
+                <input type="hidden" id="selectedProviderId">
+                <div class="form-group">
+                    <label class="form-label">Service Type</label>
+                    <input type="text" id="modalServiceType" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Provider</label>
+                    <input type="text" id="modalProviderName" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Service Date & Time</label>
+                    <input type="datetime-local" id="serviceDateTime" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea id="serviceAddress" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Special Instructions</label>
+                    <textarea id="specialInstructions" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estimated Cost: ₹<span id="estimatedCost">0</span></label>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Book Now</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/user-dashboard.js"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated() || localStorage.getItem('userRole') !== 'user') {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserDashboard();
+            loadRecentBookings();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await submitBooking();
+        });
+    </script>
+</body>
+</html>

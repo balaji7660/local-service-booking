@@ -1,0 +1,106 @@
+/* ===========================
+   DASHBOARD LAYOUT
+   =========================== */
+.dashboard{ min-height:100vh; display:flex; background:#f6f7ff; }
+
+/* Sidebar */
+.sidebar{
+  width:260px; flex:0 0 260px;
+  background: var(--grad-1); color:#fff; padding:2rem 0;
+  box-shadow: var(--shadow-1); position:sticky; top:0; height:100vh;
+}
+.sidebar-header{ padding:0 1.5rem 1.25rem; border-bottom:1px solid rgba(255,255,255,.2); margin-bottom:1rem; }
+.sidebar-header h3{ margin:0; font-weight:700; }
+.sidebar-menu{ list-style:none; margin:0; padding:1rem 0; }
+.sidebar-menu li{ margin:.25rem 0; }
+.sidebar-menu a{
+  display:flex; align-items:center; gap:.75rem;
+  padding:.85rem 1.5rem; color:#fff; text-decoration:none; border-left:4px solid transparent;
+  border-radius:0 10px 10px 0;
+  transition: background .2s, transform .2s, border-color .2s;
+}
+.sidebar-menu a i{ width:20px; text-align:center; }
+.sidebar-menu a:hover,
+.sidebar-menu a.active{
+  background: rgba(255,255,255,.12);
+  border-left-color: var(--warning);
+  transform: translateX(6px);
+}
+
+/* Main content */
+.main-content{ flex:1; padding:2rem; }
+.dashboard-header{
+  background:#fff; border-radius:16px; padding:1.25rem 1.5rem; box-shadow:var(--shadow-1);
+  display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem;
+}
+
+/* KPI / Stats */
+.stats-grid{
+  display:grid; gap:1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+  margin-bottom:1.5rem;
+}
+.stat-card{
+  border-radius:16px; padding:1.25rem; color:#fff;
+  background: var(--grad-2);
+  box-shadow: var(--shadow-1);
+  text-align:center; transition:transform .2s, box-shadow .2s;
+}
+.stat-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-2); }
+.stat-number{ font-size:2rem; font-weight:800; }
+.stat-label{ opacity:.9; }
+
+/* Content section / tables */
+.content-section{
+  background:#fff; padding:1.25rem; border-radius:16px; box-shadow:var(--shadow-1);
+  margin-bottom:1.25rem;
+}
+.table-responsive{ overflow-x:auto; }
+.data-table{ width:100%; border-collapse:collapse; }
+.data-table th, .data-table td{
+  padding:.9rem 1rem; border-bottom:1px solid #edf0ff; text-align:left;
+}
+.data-table th{ font-weight:700; color:#313657; background:#f0f2ff; }
+.data-table tr:hover{ background:#fafbff; }
+
+/* Badges */
+.status-badge{
+  display:inline-block; padding:.3rem .75rem; border-radius:999px; font-size:.78rem; font-weight:700;
+}
+.status-pending{ background:#fff3cd; color:#8a6d00; }
+.status-accepted{ background:#d1ecf1; color:#0c5460; }
+.status-completed{ background:#d4edda; color:#155724; }
+.status-rejected{ background:#f8d7da; color:#842029; }
+
+/* Provider cards */
+.provider-card{
+  background:#fff; border-radius:16px; box-shadow:var(--shadow-1); padding:1.25rem; margin-bottom:1rem;
+}
+.provider-header{ display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:.75rem; }
+.provider-info h4{ margin:0; color:var(--primary); }
+.provider-meta{ display:flex; flex-wrap:wrap; gap:.75rem; color:var(--muted); font-size:.92rem; }
+.provider-rating{ display:flex; align-items:center; gap:.4rem; color:#ffc107; }
+
+/* Modal */
+.booking-modal{
+  display:none; position:fixed; inset:0; background:rgba(15,17,32,.5);
+  z-index:1000; align-items:center; justify-content:center;
+}
+.modal-content{
+  background:#fff; padding:1.5rem; border-radius:16px; width:90%; max-width:520px; max-height:90vh; overflow:auto;
+  box-shadow:var(--shadow-2);
+}
+.modal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:.75rem; }
+.close-modal{ background:none; border:none; font-size:1.5rem; color:var(--muted); cursor:pointer; }
+
+/* Controls */
+.search-filter{ display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
+.search-box{ flex:1; min-width:260px; }
+.filter-select{ min-width:200px; }
+
+.dashboard-body { background:#f7f8fb; min-height:100vh; }
+.kpi-card { border-radius:14px; transition:all .2s; }
+.kpi-card:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.08); }
+.sidebar .nav-link.active { background:#5a3bf4; color:#fff!important; border-radius:8px; }
+.provider-card { border-radius:14px; transition:.2s; }
+.provider-card:hover { background:#f1f1ff; }

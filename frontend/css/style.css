@@ -1,0 +1,164 @@
+/* ===========================
+   GLOBAL THEME & BASICS
+   =========================== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root{
+  --primary: #7b2ff7;       /* Purple */
+  --secondary: #f107a3;     /* Hot Pink */
+  --accent: #ff6b6b;        /* Coral */
+  --success: #51cf66;
+  --danger: #fa5252;
+  --warning: #ffd43b;
+  --info: #339af0;
+  --dark: #1f2230;
+  --muted: #6c757d;
+  --light: #f8f9ff;
+  --white: #fff;
+
+  --grad-1: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  --grad-2: linear-gradient(135deg, #5c7cfa 0%, #ff6b6b 100%);
+  --card-bg: rgba(255,255,255,0.9);
+  --shadow-1: 0 10px 25px rgba(0,0,0,.12);
+  --shadow-2: 0 18px 45px rgba(123,47,247,.25);
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; scroll-behavior:smooth; }
+body{
+  margin:0;
+  font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--dark);
+  background: linear-gradient(135deg,#f3f0ff,#fff0f6);
+  line-height:1.65;
+}
+
+.container{ max-width:1200px; margin:0 auto; padding:0 1.25rem; }
+h1,h2,h3{ margin:0 0 .5rem; line-height:1.2; }
+h1{ font-size:3rem; }
+h2{ font-size:2rem; }
+h3{ font-size:1.25rem; }
+p{ margin:0 0 1rem; color:#2b2e3b; }
+
+.text-center{ text-align:center; }
+.mb-4{ margin-bottom:2rem; }
+
+/* ===========================
+   HEADER & NAV
+   =========================== */
+.header{
+  background: var(--grad-1);
+  color: var(--white);
+  box-shadow: var(--shadow-1);
+}
+.navbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1rem 0;
+}
+.logo{
+  display:flex; align-items:center; gap:.6rem;
+  color:#fff; text-decoration:none; font-weight:700; font-size:1.4rem;
+}
+.nav-links{ list-style:none; display:flex; gap:1.5rem; margin:0; padding:0; }
+.nav-links a{
+  color:#fff; text-decoration:none; font-weight:500; opacity:.95; position:relative;
+}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:-6px; height:3px; width:0;
+  background:#fff; transition:width .25s;
+}
+.nav-links a:hover::after{ width:100%; }
+
+/* ===========================
+   HERO
+   =========================== */
+.hero{
+  background: var(--grad-2);
+  color:#fff; text-align:center;
+  padding:5rem 0 4rem;
+  position:relative; overflow:hidden;
+}
+.hero::before{
+  content:''; position:absolute; inset:-40% -20%;
+  background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.25), transparent 40%),
+              radial-gradient(circle at 80% 0%, rgba(255,255,255,.18), transparent 45%);
+  filter: blur(20px);
+}
+.hero .btn{ margin-top:1rem; }
+
+/* ===========================
+   ROLE SELECTION + CARDS
+   =========================== */
+.role-selection{ padding:4rem 0; }
+.role-cards{
+  display:grid; gap:1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  margin-top:2rem;
+}
+.role-card{
+  display:block; text-decoration:none; color:inherit;
+  background: var(--card-bg);
+  border-radius:16px; padding:1.5rem;
+  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(6px);
+  transition: transform .25s, box-shadow .25s;
+}
+.role-card:hover{
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-2);
+}
+.role-icon{
+  width:64px; height:64px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:1.5rem; margin-bottom:1rem;
+  background: var(--grad-1);
+  box-shadow: 0 8px 20px rgba(241,7,163,.25);
+}
+
+/* ===========================
+   BUTTONS
+   =========================== */
+.btn{
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.85rem 1.4rem; border-radius:12px;
+  color:#fff; background: var(--grad-1);
+  text-decoration:none; border:none; cursor:pointer; font-weight:600;
+  box-shadow: var(--shadow-1);
+  transition: transform .2s, box-shadow .2s, filter .2s;
+}
+.btn:hover{ transform:translateY(-3px); filter:brightness(1.05); box-shadow: var(--shadow-2); }
+.btn-sm{ padding:.6rem 1rem; border-radius:10px; font-size:.95rem; }
+
+/* ===========================
+   CARDS (generic)
+   =========================== */
+.card{
+  background:#fff; border-radius:16px; box-shadow:var(--shadow-1);
+  overflow:hidden;
+}
+.card-header{
+  padding:1rem 1.25rem; background: var(--grad-1); color:#fff; font-weight:600;
+}
+.card-body{ padding:1.25rem; }
+
+/* ===========================
+   HOW IT WORKS SECTION
+   =========================== */
+#how-it-works{ background: var(--light); }
+#how-it-works .role-card .role-icon{ background: var(--grad-2); }
+
+/* ===========================
+   FOOTER
+   =========================== */
+.footer{
+  background:#0f1120; color:#cbd1ff; text-align:center; padding:2rem 0;
+  margin-top:3rem;
+}
+.footer a{ color:#cbd1ff; text-decoration:none; }
+.footer a:hover{ text-decoration:underline; }
+
+/* ===========================
+   UTILITIES + ANIMATIONS
+   =========================== */
+.fade-in-up{ opacity:0; transform: translateY(10px); animation: fiu .6s ease forwards; }
+@keyframes fiu{ to{ opacity:1; transform:none; } }

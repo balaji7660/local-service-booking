@@ -1,0 +1,128 @@
+/* ===========================
+   THEME EXTRAVAGANZA (theme.css)
+   Adds modern, rich, dynamic aesthetics
+   =========================== */
+
+/* 1. Glassmorphism for Navbar */
+.header {
+  background: rgba(123, 47, 247, 0.85); /* Matches var(--primary) with transparency */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+/* 2. Hero Section Enhancements */
+.hero {
+  background: linear-gradient(135deg, #1f005c, #5b0060, #870160, #ac255e, #ca485c, #e16b5c, #f39060, #ffb56b);
+  background-size: 300% 300%;
+  animation: bgPan 12s ease infinite;
+}
+
+@keyframes bgPan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 3. Enhanced Role Cards (Glassmorphism & 3D Hover) */
+.role-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(31, 34, 48, 0.1);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.role-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 15px 45px rgba(123, 47, 247, 0.3);
+  border-color: rgba(241, 7, 163, 0.5); /* var(--secondary) hint */
+}
+
+/* 4. Icon Animations */
+.role-icon {
+  background: linear-gradient(135deg, #f107a3, #7b2ff7);
+  transition: transform 0.5s ease, background 0.5s ease;
+}
+
+.role-card:hover .role-icon {
+  transform: rotate(10deg) scale(1.1);
+  background: linear-gradient(135deg, #ff6b6b, #f107a3);
+}
+
+.role-card:hover .role-icon i {
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.2); }
+}
+
+/* 5. Dynamic Buttons */
+.btn {
+  background: linear-gradient(135deg, #7b2ff7, #f107a3);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  border: 1px solid transparent;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: left 0.5s ease;
+  z-index: -1;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(241, 7, 163, 0.4);
+}
+
+/* 6. Section Titles */
+.section h2 {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 2rem;
+  background: -webkit-linear-gradient(45deg, #7b2ff7, #f107a3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.section h2::after {
+  content: '';
+  position: absolute;
+  width: 60%;
+  height: 4px;
+  background: linear-gradient(90deg, #7b2ff7, #f107a3);
+  bottom: -10px;
+  left: 20%;
+  border-radius: 2px;
+}
+
+/* 7. Footer Enhancements */
+.footer {
+  background: linear-gradient(to right, #0f1120, #1a1e36);
+  border-top: 4px solid #7b2ff7;
+}
+
+.footer .nav-links i {
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.footer .nav-links:hover i {
+  transform: translateY(-5px);
+  color: #f107a3;
+}

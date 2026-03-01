@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Registration - Local Service Booking</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2><i class="fas fa-briefcase"></i> Provider Registration</h2>
+                <p>Create your service provider account</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <form id="registerForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Enter your full name" required>
+                    <div class="error-message" id="nameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mobile" class="form-label">Mobile Number</label>
+                    <input type="text" id="mobile" class="form-control" placeholder="Enter your mobile number" required>
+                    <div class="error-message" id="mobileError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email (Optional)</label>
+                    <input type="email" id="email" class="form-control" placeholder="Enter your email">
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Create a password" required>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm your password"
+                        required>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="serviceType" class="form-label">Service Type</label>
+                    <select id="serviceType" class="form-control" required>
+                        <option value="">Select Service Type</option>
+                        <option value="Plumber">Plumber</option>
+                        <option value="Electrician">Electrician</option>
+                        <option value="Painter">Painter</option>
+                        <option value="Cleaner">Cleaner</option>
+                        <option value="Carpenter">Carpenter</option>
+                        <option value="AC Repair">AC Repair</option>
+                        <option value="Appliance Repair">Appliance Repair</option>
+                        <option value="Pest Control">Pest Control</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <div class="error-message" id="serviceTypeError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience" class="form-label">Experience</label>
+                    <select id="experience" class="form-control" required>
+                        <option value="">Select Experience</option>
+                        <option value="Less than 1 year">Less than 1 year</option>
+                        <option value="1-2 years">1-2 years</option>
+                        <option value="3-5 years">3-5 years</option>
+                        <option value="5-10 years">5-10 years</option>
+                        <option value="More than 10 years">More than 10 years</option>
+                    </select>
+                    <div class="error-message" id="experienceError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cost" class="form-label">Service Cost (₹ per hour)</label>
+                    <input type="number" id="cost" class="form-control" placeholder="Enter your service cost" required>
+                    <div class="error-message" id="costError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" id="location" class="form-control" placeholder="Enter your service location"
+                        required>
+                    <div class="error-message" id="locationError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" class="form-control" rows="3"
+                        placeholder="Describe your services..."></textarea>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">
+                    <span id="registerText">Register as Provider</span>
+                    <div class="spinner d-none" id="registerSpinner"></div>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Login here</a></p>
+                <p><a href="../index.html"><i class="fas fa-arrow-left"></i> Back to home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/auth-validation.js"></script>
+    <script>
+        // Check if already logged in
+        if (isAuthenticated() && localStorage.getItem('userRole') === 'provider') {
+            window.location.href = 'dashboard.html';
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const mobile = document.getElementById('mobile').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const serviceType = document.getElementById('serviceType').value;
+            const experience = document.getElementById('experience').value;
+            const cost = document.getElementById('cost').value;
+            const location = document.getElementById('location').value;
+            const description = document.getElementById('description').value;
+
+            if (validateProviderRegistration(name, mobile, email, password, confirmPassword, serviceType, experience, cost, location)) {
+                const button = this.querySelector('button[type="submit"]');
+                const registerText = document.getElementById('registerText');
+                const spinner = document.getElementById('registerSpinner');
+
+                registerText.textContent = 'Registering...';
+                spinner.classList.remove('d-none');
+                button.disabled = true;
+
+                try {
+                    const response = await ApiClient.registerProvider({
+                        name: name,
+                        mobileNumber: mobile,
+                        email: email,
+                        password: password,
+                        serviceType: serviceType,
+                        experience: experience,
+                        price: parseFloat(cost),
+                        address: location,
+                        description: description
+                    });
+
+                    if (response.success) {
+                        showAlert('Registration successful! Redirecting to login...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'login.html';
+                        }, 2000);
+                    } else {
+                        showAlert(response.message || 'Registration failed', 'error');
+                    }
+                } catch (error) {
+                    showAlert('Registration failed: ' + error.message, 'error');
+                } finally {
+                    registerText.textContent = 'Register as Provider';
+                    spinner.classList.add('d-none');
+                    button.disabled = false;
+                }
+            }
+        });
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            alertContainer.innerHTML = `
+                <div class="alert ${alertClass}">
+                    ${message}
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>
