@@ -1,5 +1,5 @@
 class ApiClient {
-    static BASE_URL = 'http://localhost:8081/api';
+    static BASE_URL = `http://${window.location.hostname}:8081/api`;
 
     static async request(endpoint, options = {}) {
         const url = this.BASE_URL + endpoint;
