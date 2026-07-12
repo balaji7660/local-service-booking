@@ -1,8 +1,8 @@
 package com.localservice.controller;
 
 import com.localservice.dto.ApiResponse;
-import com.localservice.model.ServiceProvider;
-import com.localservice.service.ServiceProviderService;
+import com.localservice.model.Provider;
+import com.localservice.service.ProviderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +14,7 @@ import java.util.List;
 public class ServiceController {
 
     @Autowired
-    private ServiceProviderService providerService;
+    private ProviderService providerService;
 
     // ✅ List unique service types
     @GetMapping
@@ -31,7 +31,7 @@ public class ServiceController {
     @GetMapping("/{serviceType}")
     public ResponseEntity<?> getProvidersByServiceType(@PathVariable String serviceType) {
         try {
-            List<ServiceProvider> providers = providerService.searchProviders(serviceType);
+            List<Provider> providers = providerService.searchProviders(serviceType);
             return ResponseEntity.ok(ApiResponse.success("Providers for " + serviceType, providers));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(ApiResponse.error("Error loading providers: " + e.getMessage()));
@@ -42,7 +42,7 @@ public class ServiceController {
     @GetMapping("/search")
     public ResponseEntity<?> searchProviders(@RequestParam("keyword") String keyword) {
         try {
-            List<ServiceProvider> results = providerService.searchProviders(keyword);
+            List<Provider> results = providerService.searchProviders(keyword);
             return ResponseEntity.ok(ApiResponse.success("Search results", results));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(ApiResponse.error("Error searching providers: " + e.getMessage()));

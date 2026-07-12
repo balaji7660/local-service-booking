@@ -205,12 +205,39 @@
           <td>${booking.userRating ? Utils.generateRatingStars(booking.userRating) : (booking.status === 'COMPLETED' ? 'Not Rated' : '-')}</td>
           <td>
             ${booking.status === 'COMPLETED' && !booking.userRating ? `<button class="btn btn-warning btn-sm" onclick="openReviewModal(${booking.bookingId})">Rate</button>` : ''}
+            ${booking.status === 'ACCEPTED' ? `<button class="btn btn-success btn-sm" onclick="payNow(${booking.bookingId}, ${booking.totalAmount})">Pay Now</button>` : ''}
             ${booking.status === 'PENDING' ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking(${booking.bookingId})">Cancel</button>` : ''}
             ${booking.userReview ? `<button class="btn btn-info btn-sm" onclick="viewReview(${booking.bookingId})">View Review</button>` : ''}
           </td>
         </tr>
       `).join('');
       updatePagination();
+    }
+
+    async function payNow(bookingId, amount) {
+      if (!confirm(`Proceed to pay ₹${amount} for this booking?`)) return;
+      
+      try {
+        const response = await ApiClient.initiatePayment(bookingId, amount);
+        if (response.success) {
+          const paymentId = response.data.paymentId;
+          showAlert('Payment initiated! Verifying...', 'success');
+          
+          // Simulate verification
+          const verifyResponse = await ApiClient.verifyPayment(paymentId);
+          if (verifyResponse.success) {
+            showAlert('Payment Successful! Status updated to PAID.', 'success');
+            await loadUserBookings();
+          } else {
+            showAlert('Payment verification failed.', 'error');
+          }
+        } else {
+          showAlert('Failed to initiate payment.', 'error');
+        }
+      } catch (error) {
+        console.error('Payment error:', error);
+        showAlert('Error processing payment.', 'error');
+      }
     }
 
     // Pagination, filtering, review, and alert functions remain the same as your original.

@@ -81,6 +81,10 @@ function loadRecentBookings() {
                 `<button class="btn btn-danger btn-sm" onclick="cancelBooking(${booking.bookingId})">Cancel</button>` :
                 ''
             }
+                ${booking.status === 'ACCEPTED' ?
+                `<button class="btn btn-success btn-sm" onclick="payNow(${booking.bookingId}, ${booking.totalAmount})">Pay Now</button>` :
+                ''
+            }
             </td>
         `;
         tableBody.appendChild(row);
@@ -96,7 +100,13 @@ async function searchServices() {
         const response = await ApiClient.searchServices(serviceType, searchTerm);
 
         if (response.success) {
-            providers = response.data || [];
+            const rawProviders = response.data || [];
+            // Filter providers by logged-in user's location
+            const userLoc = (currentUser && currentUser.location ? currentUser.location : "").toLowerCase().trim();
+            providers = rawProviders.filter(provider => {
+                const providerLoc = (provider.address || "").toLowerCase().trim();
+                return userLoc === "" || providerLoc === userLoc;
+            });
             displaySearchResults(providers);
         } else {
             showAlert('Error searching services', 'error');
@@ -123,12 +133,12 @@ function displaySearchResults(providers) {
                     <h4>${provider.name}</h4>
                     <div class="provider-meta">
                         <span><i class="fas fa-tag"></i> ${provider.serviceType}</span>
-                        <span><i class="fas fa-map-marker-alt"></i> ${provider.location}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${provider.address || 'N/A'}</span>
                         <span><i class="fas fa-star"></i> ${provider.averageRating || 'No ratings'}</span>
                     </div>
                 </div>
                 <div class="provider-rating">
-                    <span class="price">₹${provider.serviceCost}</span>
+                    <span class="price">₹${provider.price || 0}</span>
                 </div>
             </div>
             <p>${provider.description || 'No description available'}</p>
@@ -155,7 +165,7 @@ async function openBookingModal(providerId) {
             document.getElementById('selectedProviderId').value = providerId;
             document.getElementById('modalServiceType').value = provider.serviceType;
             document.getElementById('modalProviderName').value = provider.name;
-            document.getElementById('estimatedCost').textContent = provider.serviceCost;
+            document.getElementById('estimatedCost').textContent = provider.price || 0;
 
             // Set minimum date to today
             const today = new Date();
@@ -290,4 +300,67 @@ function showServiceSearch() {
     const section = document.getElementById('serviceSearchSection');
     section.style.display = 'block';
     searchServices();
+}
+
+// --- Payment Scanner Logic ---
+let html5QrcodeScanner = null;
+let currentPaymentBookingId = null;
+let currentPaymentAmount = null;
+
+function closePaymentScanner() {
+    document.getElementById('paymentScannerModal').style.display = 'none';
+    if (html5QrcodeScanner) {
+        html5QrcodeScanner.clear().catch(error => {
+            console.error("Failed to clear html5QrcodeScanner. ", error);
+        });
+        html5QrcodeScanner = null;
+    }
+}
+
+// Pay Now (Opens Scanner)
+async function payNow(bookingId, amount) {
+    currentPaymentBookingId = bookingId;
+    currentPaymentAmount = amount;
+    
+    document.getElementById('paymentScannerModal').style.display = 'flex';
+    
+    html5QrcodeScanner = new Html5QrcodeScanner(
+        "qr-reader", { fps: 10, qrbox: 250 });
+        
+    html5QrcodeScanner.render(onScanSuccess, onScanError);
+}
+
+async function onScanSuccess(decodedText, decodedResult) {
+    // Stop scanning after a successful read
+    closePaymentScanner();
+    showAlert(`Scanned Payment ID: ${decodedText}. Processing...`, 'success');
+    
+    try {
+        // We pass the decodedText (Payment ID/Method) if needed, but for now we proceed similarly
+        const response = await ApiClient.initiatePayment(currentPaymentBookingId, currentPaymentAmount);
+        if (response.success) {
+            const paymentId = response.data.paymentId;
+            showAlert('Payment initiated! Verifying...', 'success');
+
+            // Simulate verification
+            const verifyResponse = await ApiClient.verifyPayment(paymentId);
+            if (verifyResponse.success) {
+                showAlert('Payment Successful! Status updated to PAID.', 'success');
+                if (typeof loadUserBookings === 'function') {
+                    await loadUserBookings();
+                }
+            } else {
+                showAlert('Payment verification failed.', 'error');
+            }
+        } else {
+            showAlert('Failed to initiate payment.', 'error');
+        }
+    } catch (error) {
+        console.error('Payment error:', error);
+        showAlert('Error processing payment.', 'error');
+    }
+}
+
+function onScanError(errorMessage) {
+    // handle scan error quietly without spamming console usually
 }

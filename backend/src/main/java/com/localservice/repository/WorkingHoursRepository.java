@@ -8,6 +8,6 @@ import java.util.List;
 
 @Repository
 public interface WorkingHoursRepository extends JpaRepository<WorkingHours, Long> {
-    List<WorkingHours> findByServiceProviderProviderId(Long providerId);
-    void deleteByServiceProviderProviderId(Long providerId);
+    List<WorkingHours> findByProviderProviderId(Long providerId);
+    void deleteByProviderProviderId(Long providerId);
 }

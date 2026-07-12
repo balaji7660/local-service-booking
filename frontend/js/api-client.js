@@ -142,15 +142,34 @@ class ApiClient {
     }
 
     static async getAllUsers() {
-        return this.request('/users');
+        return this.request('/admin/users');
     }
 
     static async getAllProviders() {
-        return this.request('/providers');
+        return this.request('/admin/providers');
+    }
+
+    static async deleteUser(userId) {
+        return this.request(`/admin/user/${userId}`, {
+            method: 'DELETE'
+        });
+    }
+
+    static async updateAdminUser(userId, userData) {
+        return this.request(`/admin/user/${userId}`, {
+            method: 'PUT',
+            body: userData
+        });
+    }
+
+    static async deleteProvider(providerId) {
+        return this.request(`/admin/provider/${providerId}`, {
+            method: 'DELETE'
+        });
     }
 
     static async getAllBookings() {
-        return this.request('/bookings/user/0');
+        return this.request('/bookings');
     }
 
     static async updateUserStatus(userId, status) {
@@ -163,6 +182,55 @@ class ApiClient {
     static async updateProviderStatus(providerId, available) {
         return this.request(`/providers/${providerId}/availability?available=${available}`, {
             method: 'PUT'
+        });
+    }
+
+    // Category & Service Management
+    static async getCategories() {
+        return this.request('/admin/categories');
+    }
+
+    static async addCategory(categoryData) {
+        return this.request('/admin/category', {
+            method: 'POST',
+            body: categoryData
+        });
+    }
+
+    static async deleteCategory(categoryId) {
+        return this.request(`/admin/category/${categoryId}`, {
+            method: 'DELETE'
+        });
+    }
+
+    static async getServices() {
+        return this.request('/admin/services');
+    }
+
+    static async addService(serviceData) {
+        return this.request('/admin/service', {
+            method: 'POST',
+            body: serviceData
+        });
+    }
+
+    static async deleteService(serviceId) {
+        return this.request(`/admin/service/${serviceId}`, {
+            method: 'DELETE'
+        });
+    }
+
+    // Payment APIs
+    static async initiatePayment(bookingId, amount, method) {
+        return this.request('/payments/initiate', {
+            method: 'POST',
+            body: { bookingId, amount, method }
+        });
+    }
+
+    static async verifyPayment(paymentId) {
+        return this.request(`/payments/verify/${paymentId}`, {
+            method: 'POST'
         });
     }
 }

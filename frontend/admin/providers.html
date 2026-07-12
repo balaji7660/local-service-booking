@@ -415,14 +415,16 @@
             }
 
             try {
-                // In a real application, you would call an API to delete the provider
-                showAlert(`Provider "${provider.name}" would be deleted (API integration required)`, 'warning');
-
-                // Simulate deletion (remove from local array)
-                // allProviders = allProviders.filter(p => p.providerId !== providerId);
-                // filteredProviders = [...allProviders];
-                // displayProviders();
-
+                const response = await ApiClient.deleteProvider(providerId);
+                if (response.success) {
+                    showAlert(`Provider "${provider.name}" deleted successfully`, 'success');
+                    allProviders = allProviders.filter(p => p.providerId !== providerId);
+                    filteredProviders = filteredProviders.filter(p => p.providerId !== providerId);
+                    displayProviders();
+                    closeProviderModal();
+                } else {
+                    showAlert(response.message || 'Failed to delete provider', 'error');
+                }
             } catch (error) {
                 console.error('Error deleting provider:', error);
                 showAlert('Error deleting provider', 'error');

@@ -154,8 +154,8 @@ function displayRecentBookings(bookings) {
                 <div class="provider-info">
                     <h4>${booking.serviceType} Service</h4>
                     <div class="provider-meta">
-                        <span>User: ${booking.userName}</span>
-                        <span>Provider: ${booking.providerName}</span>
+                        <span>User: ${booking.user?.name || 'N/A'}</span>
+                        <span>Provider: ${booking.serviceProvider?.name || 'N/A'}</span>
                     </div>
                 </div>
                 ${Utils.getStatusBadge(booking.status)}

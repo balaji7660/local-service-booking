@@ -91,13 +91,46 @@
 
                             <div class="form-group">
                                 <label for="profileLocation" class="form-label">Service Location</label>
-                                <input type="text" id="profileLocation" class="form-control" required>
+                                <select id="profileLocation" class="form-control" required>
+                                    <option value="">Select Location</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                    <option value="Chennai">Chennai</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Kolkata">Kolkata</option>
+                                </select>
                             </div>
 
                             <div class="form-group">
                                 <label for="profileDescription" class="form-label">Service Description</label>
                                 <textarea id="profileDescription" class="form-control" rows="4"
                                     placeholder="Describe your services, expertise, and specialties..."></textarea>
+                            </div>
+
+                            <div class="card-header" style="margin-top: 1.5rem; padding-left: 0;">
+                                <h3><i class="fas fa-university"></i> Bank Details</h3>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bankName" class="form-label">Bank Name</label>
+                                <input type="text" id="bankName" class="form-control" placeholder="e.g. HDFC Bank">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="accountHolderName" class="form-label">Account Holder Name</label>
+                                <input type="text" id="accountHolderName" class="form-control" placeholder="Name as per bank records">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="accountNumber" class="form-label">Account Number</label>
+                                <input type="text" id="accountNumber" class="form-control" placeholder="Bank account number">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ifscCode" class="form-label">IFSC Code</label>
+                                <input type="text" id="ifscCode" class="form-control" placeholder="IFSC code">
                             </div>
 
                             <div class="form-group">
@@ -215,10 +248,16 @@
             document.getElementById('profileEmail').value = currentProvider.email || '';
             document.getElementById('profileServiceType').value = currentProvider.serviceType;
             document.getElementById('profileExperience').value = currentProvider.experience;
-            document.getElementById('profileCost').value = currentProvider.serviceCost;
-            document.getElementById('profileLocation').value = currentProvider.location;
+            document.getElementById('profileCost').value = currentProvider.price || 0;
+            document.getElementById('profileLocation').value = currentProvider.address || '';
             document.getElementById('profileDescription').value = currentProvider.description || '';
             document.getElementById('profileAvailability').checked = currentProvider.availability;
+
+            // Bank Details
+            document.getElementById('bankName').value = currentProvider.bankName || '';
+            document.getElementById('accountHolderName').value = currentProvider.accountHolderName || '';
+            document.getElementById('accountNumber').value = currentProvider.accountNumber || '';
+            document.getElementById('ifscCode').value = currentProvider.ifscCode || '';
         }
 
         function updateBusinessStats() {
@@ -282,10 +321,14 @@
                     email: email,
                     serviceType: serviceType,
                     experience: experience,
-                    serviceCost: parseFloat(cost),
-                    location: location,
+                    price: parseFloat(cost),
+                    address: location,
                     description: description,
-                    availability: availability
+                    availability: availability,
+                    bankName: document.getElementById('bankName').value,
+                    accountHolderName: document.getElementById('accountHolderName').value,
+                    accountNumber: document.getElementById('accountNumber').value,
+                    ifscCode: document.getElementById('ifscCode').value
                 };
 
                 // Only include password if provided

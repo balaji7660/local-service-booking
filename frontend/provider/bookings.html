@@ -159,7 +159,7 @@
                 const response = await ApiClient.getProviderBookings(providerId);
                 
                 if (response.success) {
-                    allBookings = response.bookings || [];
+                    allBookings = response.data || [];
                     filteredBookings = [...allBookings];
                     displayBookings();
                 } else {
@@ -189,7 +189,7 @@
                 <tr>
                     <td>#${booking.bookingId}</td>
                     <td>${booking.serviceType}</td>
-                    <td>${booking.userName || 'N/A'}</td>
+                    <td>${booking.user?.name || 'N/A'}</td>
                     <td>${Utils.formatDate(booking.bookingDateTime)}</td>
                     <td>₹${booking.totalAmount || '0'}</td>
                     <td>${Utils.getStatusBadge(booking.status)}</td>

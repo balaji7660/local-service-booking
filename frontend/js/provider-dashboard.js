@@ -118,8 +118,8 @@ async function updateProviderProfile(event) {
             email: formData.get('email'),
             serviceType: formData.get('serviceType'),
             experience: formData.get('experience'),
-            serviceCost: parseFloat(formData.get('serviceCost')),
-            location: formData.get('location'),
+            price: parseFloat(formData.get('serviceCost')),
+            address: formData.get('location'),
             description: formData.get('description'),
             availability: formData.get('availability') === 'on'
         };
@@ -146,8 +146,8 @@ function loadProviderProfileForm() {
     document.getElementById('providerEmail').value = currentProvider.email || '';
     document.getElementById('providerServiceType').value = currentProvider.serviceType;
     document.getElementById('providerExperience').value = currentProvider.experience;
-    document.getElementById('providerCost').value = currentProvider.serviceCost;
-    document.getElementById('providerLocation').value = currentProvider.location;
+    document.getElementById('providerCost').value = currentProvider.price || 0;
+    document.getElementById('providerLocation').value = currentProvider.address || '';
     document.getElementById('providerDescription').value = currentProvider.description || '';
     document.getElementById('providerAvailability').checked = currentProvider.availability;
 }

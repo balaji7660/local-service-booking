@@ -370,14 +370,16 @@
             }
 
             try {
-                // In a real application, you would call an API to delete the user
-                showAlert(`User "${user.name}" would be deleted (API integration required)`, 'warning');
-
-                // Simulate deletion (remove from local array)
-                // allUsers = allUsers.filter(u => u.userId !== userId);
-                // filteredUsers = [...allUsers];
-                // displayUsers();
-
+                const response = await ApiClient.deleteUser(userId);
+                if (response.success) {
+                    showAlert(`User "${user.name}" deleted successfully`, 'success');
+                    allUsers = allUsers.filter(u => u.userId !== userId);
+                    filteredUsers = filteredUsers.filter(u => u.userId !== userId);
+                    displayUsers();
+                    closeUserModal();
+                } else {
+                    showAlert(response.message || 'Failed to delete user', 'error');
+                }
             } catch (error) {
                 console.error('Error deleting user:', error);
                 showAlert('Error deleting user', 'error');

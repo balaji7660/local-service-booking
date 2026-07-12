@@ -2,10 +2,16 @@ package com.localservice.model;
 
 import javax.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bookings")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Booking {
 
@@ -15,11 +21,15 @@ public class Booking {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "provider_id")
-    private ServiceProvider serviceProvider;
+    private Provider provider;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "service_id")
+    private Service service;
 
     private String serviceType;
     private LocalDateTime bookingDateTime;
@@ -32,7 +42,12 @@ public class Booking {
 
     private Integer userRating;
     private String userReview;
+
+    @Column(updatable = false)
     private LocalDateTime createdAt;
+
+    @OneToOne(mappedBy = "booking", cascade = CascadeType.ALL)
+    private Payment payment;
 
     @PrePersist
     protected void onCreate() {
@@ -40,43 +55,6 @@ public class Booking {
     }
 
     public enum BookingStatus {
-        PENDING, ACCEPTED, COMPLETED, CANCELLED, REJECTED
+        PENDING, ACCEPTED, COMPLETED, CANCELLED, REJECTED, PAID
     }
-
-    // === Getters and Setters ===
-    public Long getBookingId() { return bookingId; }
-    public void setBookingId(Long bookingId) { this.bookingId = bookingId; }
-
-    public ServiceProvider getServiceProvider() { return serviceProvider; }
-    public void setServiceProvider(ServiceProvider serviceProvider) { this.serviceProvider = serviceProvider; }
-
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public String getServiceType() { return serviceType; }
-    public void setServiceType(String serviceType) { this.serviceType = serviceType; }
-
-    public LocalDateTime getBookingDateTime() { return bookingDateTime; }
-    public void setBookingDateTime(LocalDateTime bookingDateTime) { this.bookingDateTime = bookingDateTime; }
-
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
-
-    public String getSpecialInstructions() { return specialInstructions; }
-    public void setSpecialInstructions(String specialInstructions) { this.specialInstructions = specialInstructions; }
-
-    public Double getTotalAmount() { return totalAmount; }
-    public void setTotalAmount(Double totalAmount) { this.totalAmount = totalAmount; }
-
-    public BookingStatus getStatus() { return status; }
-    public void setStatus(BookingStatus status) { this.status = status; }
-
-    public Integer getUserRating() { return userRating; }
-    public void setUserRating(Integer userRating) { this.userRating = userRating; }
-
-    public String getUserReview() { return userReview; }
-    public void setUserReview(String userReview) { this.userReview = userReview; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

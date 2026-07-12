@@ -1,8 +1,8 @@
 package com.localservice.controller;
 
 import com.localservice.dto.ApiResponse;
-import com.localservice.model.ServiceProvider;
-import com.localservice.service.ServiceProviderService;
+import com.localservice.model.Provider;
+import com.localservice.service.ProviderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,16 +12,16 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/providers")
 @CrossOrigin(origins = "*")
-public class ServiceProviderController {
+public class ProviderController {
 
     @Autowired
-    private ServiceProviderService providerService;
+    private ProviderService providerService;
 
     // ✅ Create or update provider
     @PostMapping
-    public ResponseEntity<?> saveProvider(@RequestBody ServiceProvider provider) {
+    public ResponseEntity<?> saveProvider(@RequestBody Provider provider) {
         try {
-            ServiceProvider saved = providerService.saveProvider(provider);
+            Provider saved = providerService.saveProvider(provider);
             return ResponseEntity.ok(ApiResponse.success("Provider saved successfully", saved));
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
@@ -31,12 +31,12 @@ public class ServiceProviderController {
 
     // ✅ Provider Login (using mobile number + password)
     @PostMapping("/login")
-    public ResponseEntity<?> loginProvider(@RequestBody ServiceProvider loginRequest) {
+    public ResponseEntity<?> loginProvider(@RequestBody Provider loginRequest) {
         try {
-            Optional<ServiceProvider> providerOpt = providerService.getProviderByMobile(loginRequest.getMobileNumber());
+            Optional<Provider> providerOpt = providerService.getProviderByMobile(loginRequest.getMobileNumber());
 
             if (providerOpt.isPresent()) {
-                ServiceProvider provider = providerOpt.get();
+                Provider provider = providerOpt.get();
 
                 if (provider.getPassword().equals(loginRequest.getPassword())) {
                     return ResponseEntity.ok(ApiResponse.success("Login successful", provider));
@@ -58,7 +58,7 @@ public class ServiceProviderController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getProviderById(@PathVariable Long id) {
         try {
-            Optional<ServiceProvider> provider = providerService.getProviderById(id);
+            Optional<Provider> provider = providerService.getProviderById(id);
             return provider.isPresent()
                     ? ResponseEntity.ok(ApiResponse.success("Provider found", provider.get()))
                     : ResponseEntity.status(404)
@@ -73,7 +73,7 @@ public class ServiceProviderController {
     @GetMapping
     public ResponseEntity<?> getAllProviders() {
         try {
-            List<ServiceProvider> providers = providerService.getAllProviders();
+            List<Provider> providers = providerService.getAllProviders();
             return ResponseEntity.ok(ApiResponse.success("Providers retrieved", providers));
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
@@ -85,7 +85,7 @@ public class ServiceProviderController {
     @GetMapping("/available")
     public ResponseEntity<?> getAvailableProviders() {
         try {
-            List<ServiceProvider> available = providerService.getAvailableProviders();
+            List<Provider> available = providerService.getAvailableProviders();
             return ResponseEntity.ok(ApiResponse.success("Available providers retrieved", available));
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
@@ -97,7 +97,7 @@ public class ServiceProviderController {
     @GetMapping("/search")
     public ResponseEntity<?> searchProviders(@RequestParam("keyword") String keyword) {
         try {
-            List<ServiceProvider> results = providerService.searchProviders(keyword);
+            List<Provider> results = providerService.searchProviders(keyword);
             return ResponseEntity.ok(ApiResponse.success("Search results", results));
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
@@ -139,14 +139,14 @@ public class ServiceProviderController {
 
     // ✅ Update provider profile
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateProvider(@PathVariable Long id, @RequestBody ServiceProvider providerDetails) {
+    public ResponseEntity<?> updateProvider(@PathVariable Long id, @RequestBody Provider providerDetails) {
         try {
-            Optional<ServiceProvider> providerOpt = providerService.getProviderById(id);
+            Optional<Provider> providerOpt = providerService.getProviderById(id);
             if (providerOpt.isEmpty()) {
                 return ResponseEntity.status(404).body(ApiResponse.error("Provider not found"));
             }
 
-            ServiceProvider existing = providerOpt.get();
+            Provider existing = providerOpt.get();
 
             if (providerDetails.getName() != null)
                 existing.setName(providerDetails.getName());
@@ -165,6 +165,16 @@ public class ServiceProviderController {
             if (providerDetails.getAvailability() != null)
                 existing.setAvailability(providerDetails.getAvailability());
 
+            // Bank Details
+            if (providerDetails.getBankName() != null)
+                existing.setBankName(providerDetails.getBankName());
+            if (providerDetails.getAccountHolderName() != null)
+                existing.setAccountHolderName(providerDetails.getAccountHolderName());
+            if (providerDetails.getAccountNumber() != null)
+                existing.setAccountNumber(providerDetails.getAccountNumber());
+            if (providerDetails.getIfscCode() != null)
+                existing.setIfscCode(providerDetails.getIfscCode());
+
             // Only update password if a new one is provided and not empty
             if (providerDetails.getPassword() != null && !providerDetails.getPassword().trim().isEmpty()) {
                 existing.setPassword(providerDetails.getPassword());
@@ -175,7 +185,7 @@ public class ServiceProviderController {
                 existing.setMobileNumber(providerDetails.getMobileNumber());
             }
 
-            ServiceProvider saved = providerService.saveProvider(existing);
+            Provider saved = providerService.saveProvider(existing);
             return ResponseEntity.ok(ApiResponse.success("Provider profile updated successfully", saved));
         } catch (Exception e) {
             return ResponseEntity.internalServerError()

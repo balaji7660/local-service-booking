@@ -2,9 +2,9 @@ package com.localservice.service;
 
 import com.localservice.model.Booking;
 import com.localservice.model.Booking.BookingStatus;
-import com.localservice.model.ServiceProvider;
+import com.localservice.model.Provider;
 import com.localservice.repository.BookingRepository;
-import com.localservice.repository.ServiceProviderRepository;
+import com.localservice.repository.ProviderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -17,7 +17,7 @@ public class BookingService {
     private BookingRepository bookingRepository;
 
     @Autowired
-    private ServiceProviderRepository providerRepository;
+    private ProviderRepository providerRepository;
 
     public Booking createBooking(Booking booking) {
         return bookingRepository.save(booking);
@@ -36,7 +36,11 @@ public class BookingService {
     }
 
     public List<Booking> getProviderBookings(Long providerId) {
-        return bookingRepository.findByServiceProviderProviderIdOrderByCreatedAtDesc(providerId);
+        return bookingRepository.findByProviderProviderIdOrderByCreatedAtDesc(providerId);
+    }
+
+    public List<Booking> getAllBookings() {
+        return bookingRepository.findAllWithEagerRelationships();
     }
 
     public boolean updateBookingStatus(Long bookingId, BookingStatus status) {
@@ -52,14 +56,15 @@ public class BookingService {
 
     public boolean addReview(Long bookingId, Integer rating, String review) {
         Optional<Booking> bookingOpt = bookingRepository.findById(bookingId);
-        if (bookingOpt.isEmpty()) return false;
+        if (bookingOpt.isEmpty())
+            return false;
 
         Booking booking = bookingOpt.get();
         booking.setUserRating(rating);
         booking.setUserReview(review);
         booking.setStatus(BookingStatus.COMPLETED);
 
-        ServiceProvider provider = booking.getServiceProvider();
+        Provider provider = booking.getProvider();
         if (provider != null) {
             int totalRatings = provider.getTotalRatings() != null ? provider.getTotalRatings() : 0;
             double currentAvg = provider.getAverageRating() != null ? provider.getAverageRating() : 0.0;
@@ -74,9 +79,18 @@ public class BookingService {
         return true;
     }
 
-    public long getTotalBookings() { return bookingRepository.count(); }
-    public long getPendingBookings() { return bookingRepository.countByStatus(BookingStatus.PENDING); }
-    public long getCompletedBookings() { return bookingRepository.countByStatus(BookingStatus.COMPLETED); }
+    public long getTotalBookings() {
+        return bookingRepository.count();
+    }
+
+    public long getPendingBookings() {
+        return bookingRepository.countByStatus(BookingStatus.PENDING);
+    }
+
+    public long getCompletedBookings() {
+        return bookingRepository.countByStatus(BookingStatus.COMPLETED);
+    }
+
     public Double getTotalRevenue() {
         Double revenue = bookingRepository.getTotalRevenue();
         return revenue != null ? revenue : 0.0;
