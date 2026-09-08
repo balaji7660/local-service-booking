@@ -1,0 +1,14 @@
+package com.example.servicebooking.repository;
+
+import com.example.servicebooking.entity.WarrantyClaim;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface WarrantyClaimRepository extends JpaRepository<WarrantyClaim, Long> {
+    List<WarrantyClaim> findByWarrantyIdOrderByCreatedAtDesc(Long warrantyId);
+    List<WarrantyClaim> findByWarrantyCustomerIdOrderByCreatedAtDesc(Long customerId);
+    List<WarrantyClaim> findByWarrantyProviderIdOrderByCreatedAtDesc(Long providerId);
+}

@@ -1,0 +1,12 @@
+package com.example.servicebooking.repository;
+
+import com.example.servicebooking.entity.ProviderVerificationDocument;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ProviderVerificationDocumentRepository extends JpaRepository<ProviderVerificationDocument, Long> {
+    List<ProviderVerificationDocument> findByProviderId(Long providerId);
+}
